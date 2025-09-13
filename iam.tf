@@ -1,4 +1,4 @@
-# IAM role for EC2 instance
+# IAM role for EC2 instance to access S3
 resource "aws_iam_role" "ec2_s3_role" {
   name = "${var.project_name}-ec2-role"
 
@@ -21,7 +21,7 @@ resource "aws_iam_role" "ec2_s3_role" {
   }
 }
 
-# IAM policy for S3 access
+# IAM policy for EC2 → S3 access
 resource "aws_iam_role_policy" "ec2_s3_policy" {
   name = "${var.project_name}-ec2-s3-policy"
   role = aws_iam_role.ec2_s3_role.id
@@ -46,13 +46,7 @@ resource "aws_iam_role_policy" "ec2_s3_policy" {
   })
 }
 
-# IAM instance profile for EC2
-resource "aws_iam_instance_profile" "ec2_profile" {
-  name = "${var.project_name}-ec2-profile"
-  role = aws_iam_role.ec2_s3_role.name
-}
-
-# IAM role for S3 replication (if replication is enabled)
+# IAM role for S3 replication
 resource "aws_iam_role" "replication_role" {
   count = var.enable_replication ? 1 : 0
   name  = "${var.project_name}-replication-role"
@@ -86,33 +80,25 @@ resource "aws_iam_role_policy" "replication_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
-        Action = [
-          "s3:GetObjectVersionForReplication",
-          "s3:GetObjectVersionAcl"
-        ]
+        Effect   = "Allow"
+        Action   = ["s3:GetObjectVersionForReplication", "s3:GetObjectVersionAcl"]
         Resource = "${aws_s3_bucket.terraform_state.arn}/*"
       },
       {
-        Effect = "Allow"
-        Action = [
-          "s3:ListBucket"
-        ]
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket"]
         Resource = aws_s3_bucket.terraform_state.arn
       },
       {
-        Effect = "Allow"
-        Action = [
-          "s3:ReplicateObject",
-          "s3:ReplicateDelete"
-        ]
+        Effect   = "Allow"
+        Action   = ["s3:ReplicateObject", "s3:ReplicateDelete"]
         Resource = "${aws_s3_bucket.terraform_state_replica[0].arn}/*"
       }
     ]
   })
 }
 
-# IAM role for Lambda functions (for auto start/stop)
+# IAM role for Lambda functions
 resource "aws_iam_role" "lambda_role" {
   name = "${var.project_name}-lambda-role"
 
@@ -135,7 +121,7 @@ resource "aws_iam_role" "lambda_role" {
   }
 }
 
-# IAM policy for Lambda to manage EC2 instances
+# IAM policy for Lambda to manage EC2
 resource "aws_iam_role_policy" "lambda_ec2_policy" {
   name = "${var.project_name}-lambda-ec2-policy"
   role = aws_iam_role.lambda_role.id
@@ -145,20 +131,12 @@ resource "aws_iam_role_policy" "lambda_ec2_policy" {
     Statement = [
       {
         Effect = "Allow"
-        Action = [
-          "logs:CreateLogGroup",
-          "logs:CreateLogStream",
-          "logs:PutLogEvents"
-        ]
+        Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "arn:aws:logs:*:*:*"
       },
       {
         Effect = "Allow"
-        Action = [
-          "ec2:DescribeInstances",
-          "ec2:StartInstances",
-          "ec2:StopInstances"
-        ]
+        Action = ["ec2:DescribeInstances", "ec2:StartInstances", "ec2:StopInstances"]
         Resource = "*"
       }
     ]

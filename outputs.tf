@@ -40,16 +40,6 @@ output "ec2_private_ip" {
   value       = aws_instance.auto_server.private_ip
 }
 
-# Lambda outputs
-output "lambda_start_function_arn" {
-  description = "ARN of the Lambda function for starting instances"
-  value       = aws_lambda_function.start_instances.arn
-}
-
-output "lambda_stop_function_arn" {
-  description = "ARN of the Lambda function for stopping instances"
-  value       = aws_lambda_function.stop_instances.arn
-}
 
 # Schedule outputs
 output "start_schedule" {

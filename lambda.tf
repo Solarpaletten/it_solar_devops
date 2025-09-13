@@ -20,3 +20,4 @@ data "archive_file" "stop_instances_zip" {
     filename = "index.py"
   }
 }
+

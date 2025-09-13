@@ -90,8 +90,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "terraform_state_lifecycle" {
   rule {
     id     = "noncurrent-version-lifecycle"
     status = "Enabled"
-
-    filter {} # обязательный пустой фильтр
+    filter {}
 
     noncurrent_version_transition {
       noncurrent_days = 30
@@ -111,8 +110,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "terraform_state_lifecycle" {
   rule {
     id     = "move-to-ia"
     status = "Enabled"
-
-    filter {} # обязательный пустой фильтр
+    filter {}
 
     transition {
       days          = 30
@@ -125,3 +123,5 @@ resource "aws_s3_bucket_lifecycle_configuration" "terraform_state_lifecycle" {
     }
   }
 }
+
+

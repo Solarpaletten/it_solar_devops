@@ -1,10 +1,10 @@
 # Backend will be configured after creating S3 and DynamoDB
 terraform {
   backend "s3" {
-    bucket         = "terraform-automation-state-5fba147833d48a75"
-    key            = "terraform-automation/terraform.tfstate"
+    bucket         = "it-solar-devops-state"
+    key            = "terraform.tfstate"
     region         = "eu-central-1"
-    dynamodb_table = "terraform-automation-locks"
+    dynamodb_table = "it-solar-devops-locks"
     encrypt        = true
   }
 }
